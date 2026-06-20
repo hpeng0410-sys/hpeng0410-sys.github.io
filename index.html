@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>人生操作系统训练营</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#191c23; --card2:#21252e; --line:#2c313c;
+    --txt:#eef1f6; --sub:#9aa3b2; --accent:#ffb23e; --accent2:#5ad08a;
+    --blue:#5aa9ff; --danger:#ff6b6b; --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    font-size:18px; line-height:1.7; -webkit-text-size-adjust:100%;}
+  body{padding-bottom:96px;}
+  .wrap{max-width:760px; margin:0 auto; padding:20px 18px 8px;}
+  h1{font-size:24px; margin:4px 0 2px;}
+  h2{font-size:21px; margin:0 0 10px;}
+  .muted{color:var(--sub);}
+  .small{font-size:15px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; margin:16px 0;}
+  .pill{display:inline-block; background:var(--card2); border:1px solid var(--line);
+    color:var(--sub); border-radius:999px; padding:5px 14px; font-size:14px; margin:2px 6px 2px 0;}
+  .pill.lit{color:var(--bg); background:var(--accent); border-color:var(--accent); font-weight:700;}
+  /* buttons */
+  .btn{display:block; width:100%; border:none; border-radius:14px; padding:18px;
+    font-size:19px; font-weight:700; margin:12px 0; cursor:pointer; color:#10131a;
+    background:var(--accent); transition:transform .05s, opacity .15s;}
+  .btn:active{transform:scale(.985);}
+  .btn.green{background:var(--accent2);}
+  .btn.blue{background:var(--blue);}
+  .btn.ghost{background:var(--card2); color:var(--txt); border:1px solid var(--line);}
+  .btn.sm{padding:12px; font-size:16px; width:auto; display:inline-block; margin:6px 8px 6px 0;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .row{display:flex; gap:12px; flex-wrap:wrap;}
+  .row .btn{flex:1; min-width:140px;}
+  /* stats */
+  .stats{display:flex; gap:12px; margin:14px 0;}
+  .stat{flex:1; background:var(--card2); border:1px solid var(--line);
+    border-radius:14px; padding:14px; text-align:center;}
+  .stat b{display:block; font-size:30px; color:var(--accent); line-height:1.2;}
+  .stat span{font-size:13px; color:var(--sub);}
+  .progress{height:12px; background:var(--card2); border-radius:999px; overflow:hidden; border:1px solid var(--line);}
+  .progress > i{display:block; height:100%; background:var(--accent2); width:0;}
+  /* steps (accordion) */
+  .step{border:1px solid var(--line); border-radius:14px; margin:12px 0; overflow:hidden; background:var(--card);}
+  .step > .head{display:flex; align-items:center; gap:10px; padding:16px; cursor:pointer; user-select:none;}
+  .step > .head .no{flex:0 0 30px; height:30px; border-radius:8px; background:var(--card2);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; color:var(--accent);}
+  .step.read > .head .no{background:var(--accent2); color:#0c1a12;}
+  .step > .head .ttl{flex:1; font-weight:700; font-size:18px;}
+  .step > .head .chev{color:var(--sub); transition:transform .2s;}
+  .step.open > .head .chev{transform:rotate(90deg);}
+  .step > .body{display:none; padding:0 16px 18px; border-top:1px solid var(--line);}
+  .step.open > .body{display:block;}
+  .step .body p{margin:12px 0;}
+  .model-box{background:#2a2110; border:1px solid #5a4a20; color:#ffd98a;
+    border-radius:12px; padding:14px 16px; font-weight:700; font-size:19px; margin:12px 0;}
+  .eg{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:10px 0;}
+  .eg b{color:var(--blue);}
+  .read-btn{margin-top:10px;}
+  .read-btn.done{background:var(--card2); color:var(--accent2); border:1px solid var(--accent2);}
+  /* textarea */
+  label.fld{display:block; margin:16px 0 6px; font-weight:700;}
+  textarea{width:100%; background:var(--card2); border:1px solid var(--line); color:var(--txt);
+    border-radius:12px; padding:14px; font-size:17px; line-height:1.6; resize:vertical;
+    font-family:inherit; min-height:64px;}
+  textarea:focus{outline:none; border-color:var(--accent);}
+  /* map */
+  .week{display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:16px; margin:12px 0;}
+  .week.locked{opacity:.55;}
+  .week .idx{flex:0 0 44px; height:44px; border-radius:12px; background:var(--card2);
+    display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700;}
+  .week.cur .idx{background:var(--accent); color:#10131a;}
+  .week.done .idx{background:var(--accent2); color:#0c1a12;}
+  .week .info{flex:1;}
+  .week .info b{font-size:18px;}
+  .week .info small{display:block; color:var(--sub);}
+  /* tabbar */
+  .tabbar{position:fixed; left:0; right:0; bottom:0; background:rgba(20,23,29,.96);
+    backdrop-filter:saturate(150%) blur(10px); border-top:1px solid var(--line);
+    display:flex; padding:8px 6px calc(8px + env(safe-area-inset-bottom)); z-index:50;}
+  .tab{flex:1; text-align:center; padding:6px 2px; color:var(--sub); font-size:12px; cursor:pointer;}
+  .tab .ic{font-size:22px; display:block; line-height:1.3;}
+  .tab.active{color:var(--accent);}
+  /* footer reminder */
+  .reminder{background:var(--card2); border:1px dashed var(--line); border-radius:14px;
+    padding:14px; text-align:center; color:var(--sub); font-size:14px; margin:18px 0 6px;}
+  .alert{background:#241a1a; border:1px solid #5a2c2c; color:#ffd0d0; border-radius:14px; padding:16px; margin:14px 0;}
+  .ok{background:#16241a; border:1px solid #2c5a3c; color:#cdebd6; border-radius:14px; padding:16px; margin:14px 0;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .toast{position:fixed; left:50%; bottom:108px; transform:translateX(-50%);
+    background:var(--accent2); color:#0c1a12; padding:12px 20px; border-radius:999px;
+    font-weight:700; z-index:99; opacity:0; transition:opacity .25s; pointer-events:none;}
+  .toast.show{opacity:1;}
+  hr{border:none; border-top:1px solid var(--line); margin:18px 0;}
+  select{background:var(--card2); color:var(--txt); border:1px solid var(--line);
+    border-radius:12px; padding:12px; font-size:17px; width:100%; font-family:inherit;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ===== 今日 ===== -->
+  <section class="page active" id="page-today">
+    <h1>今日 · <span id="t-date"></span></h1>
+    <p class="muted small">学习驾驶舱 · 每天打开,直接带你走流程</p>
+
+    <div id="t-alert"></div>
+
+    <div class="card">
+      <div class="muted small">今天学这一课</div>
+      <h2 id="t-lesson">—</h2>
+      <div class="model-box" id="t-model">—</div>
+      <div class="muted small">目标 45–60 分钟 · 低状态日最低 15 分钟也算(但不许连断两天)</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="t-streak">0</b><span>连续学习(天)</span></div>
+      <div class="stat"><b id="t-weekdone">0/7</b><span>本周进度</span></div>
+    </div>
+    <div class="progress"><i id="t-bar"></i></div>
+
+    <div class="row" style="margin-top:18px;">
+      <button class="btn" onclick="go('course')">开始今天的课</button>
+      <button class="btn green" onclick="go('hw')">去写作业</button>
+    </div>
+    <button class="btn blue" onclick="go('review')">本周复盘</button>
+
+    <button class="btn ghost" id="t-checkin" onclick="checkin()">今日完成 ✔</button>
+    <p class="muted small" id="t-checkhint" style="text-align:center;margin-top:-4px;"></p>
+
+    <div class="reminder">
+      一天只学一个概念 · 允许断一天,不许连断两天 · 工具服务学习,不能替代学习
+    </div>
+  </section>
+
+  <!-- ===== 课程 ===== -->
+  <section class="page" id="page-course">
+    <h1>课程 · 七步法</h1>
+    <select id="c-select" onchange="selectLesson(this.value)"></select>
+    <div id="c-steps"></div>
+  </section>
+
+  <!-- ===== 作业 ===== -->
+  <section class="page" id="page-hw">
+    <h1>作业</h1>
+    <p class="muted small" id="hw-lesson">—</p>
+    <div class="card">
+      <label class="fld">① 我理解这个概念就是(用自己的话,一句)</label>
+      <textarea id="hw1" placeholder="一句话说清楚……"></textarea>
+
+      <label class="fld">② 场景A 事业 / 工作 / 钱 → 用今天的模型拆</label>
+      <textarea id="hw2" placeholder="我想到的是___ → 用模型拆:___"></textarea>
+
+      <label class="fld">③ 场景B 关系 / 家庭 / 生活 → 用今天的模型拆</label>
+      <textarea id="hw3" placeholder="我想到的是___ → 用模型拆:___"></textarea>
+
+      <label class="fld">④ 我以前会怎么反应,现在准备怎么做(落到今天能做的小动作)</label>
+      <textarea id="hw4" placeholder="以前:___ / 现在:今天我就去做这个小动作___"></textarea>
+      <p class="muted small">输入即自动保存。</p>
+      <button class="btn green" onclick="copyHomework()">复制给老师</button>
+    </div>
+
+    <div class="card">
+      <label class="fld">老师反馈(把老师的反馈粘回这里存档)</label>
+      <textarea id="hwfb" placeholder="粘贴老师的反馈……" style="min-height:120px;"></textarea>
+      <p class="muted small">自动保存。换设备前记得在「今日」页导出备份。</p>
+    </div>
+  </section>
+
+  <!-- ===== 地图 ===== -->
+  <section class="page" id="page-map">
+    <h1>地图 · 第一阶段(认识自己)</h1>
+    <p class="muted small">只开放当前阶段,后面锁住,防止贪多乱看。第一周全部完成后,自动解锁第二周。</p>
+    <div id="m-weeks"></div>
+  </section>
+
+  <!-- ===== 复盘 ===== -->
+  <section class="page" id="page-review">
+    <h1>复盘 · 每周五问</h1>
+    <div class="card">
+      <label class="fld">① 这周学了哪几个概念?</label>
+      <textarea id="rv1"></textarea>
+      <label class="fld">② 哪个我真的用上了(具体哪件事)?</label>
+      <textarea id="rv2"></textarea>
+      <label class="fld">③ 哪件事比以前稳了?</label>
+      <textarea id="rv3"></textarea>
+      <label class="fld">④ 哪里还是老样子(没改动的)?</label>
+      <textarea id="rv4"></textarea>
+      <label class="fld">⑤ 下周我只改一个什么动作?(只锁一个)</label>
+      <textarea id="rv5"></textarea>
+      <p class="muted small">自动保存。</p>
+      <button class="btn blue" onclick="copyReview()">一键复制给老师</button>
+    </div>
+
+    <hr>
+    <h2 style="font-size:18px;">数据备份(换设备 / 清缓存前用)</h2>
+    <div class="row">
+      <button class="btn ghost" onclick="exportData()">导出学习记录</button>
+      <button class="btn ghost" onclick="document.getElementById('importfile').click()">导入学习记录</button>
+    </div>
+    <input type="file" id="importfile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+    <p class="muted small">导出会下载一个 .json 文件,也会复制到剪贴板。导入后会覆盖本机当前记录。</p>
+  </section>
+</div>
+
+<!-- tabbar -->
+<nav class="tabbar">
+  <div class="tab active" data-p="today" onclick="go('today')"><span class="ic">🏠</span>今日</div>
+  <div class="tab" data-p="course" onclick="go('course')"><span class="ic">📖</span>课程</div>
+  <div class="tab" data-p="hw" onclick="go('hw')"><span class="ic">✍️</span>作业</div>
+  <div class="tab" data-p="map" onclick="go('map')"><span class="ic">🗺️</span>地图</div>
+  <div class="tab" data-p="review" onclick="go('review')"><span class="ic">🔁</span>复盘</div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 课程内容(第一周·阿德勒5课 + 整合 + 复盘) ================= */
+const LESSONS = [
+{
+  title:"第1课 · 目的论",
+  model:"我不是不能,是“不做”对我有个隐藏好处。",
+  hook:"你有没有过这种事:明明知道该做某件事(健身、写方案、联系一个客户),却一拖再拖,事后骂自己“太懒、没毅力”?今天我们要把这个解释整个推翻。",
+  concept:"目的论(对比“原因论”)。阿德勒说:决定你现在行为的,不是过去发生了什么(原因),而是你现在想达到什么(目的)。",
+  plain:"原因论会说“我因为小时候被否定过,所以现在不敢做”——听着很有道理,但它有个致命问题:它让你永远卡死,因为过去改不了。阿德勒反过来问:你“不做”这件事,对现在的你,是不是偷偷有个好处?有。只要你不真去做,你就不用面对“做了还是被否定 / 还是不行”的结果。拖延不是懒,是你在用“没开始”保护自己——只要没真刀真枪上场,你就能一直保留“我其实可以,只是还没认真做”的幻想。一旦真做了、失败了,这个幻想就碎了。所以你“选择”了拖延,因为它对现在的你有个隐藏好处。",
+  egA:"想做副业 / 想谈一个大单,却迟迟不动手。隐藏好处:不开始 = 不会被市场拒绝 = 保住“我要是认真做肯定行”的自我感觉。拆法:问自己“我在用拖延躲哪个具体后果?”——是被报价拒绝?是做出来没人买?把那个怕的后果写出来,它就没那么大了。",
+  egB:"一直不肯跟伴侣 / 父母把一句话说开。隐藏好处:不摊牌 = 不用面对“说了对方也不改”的失望 = 能继续怪对方而不用自己做决定。拆法:承认“我不是没机会说,是我选择了不说,因为不说能让我一直当那个委屈的人”。",
+  next:"明天讲——为什么“我不行”这句话,有时候是你给自己开的请假条?(自卑感 vs 自卑情结)"
+},
+{
+  title:"第2课 · 自卑感 vs 自卑情结",
+  model:"我现在不会,不等于我这个人不行。",
+  hook:"“我这人就是不会说话”“我天生没数字脑子”——这种话你说过吗?今天我们看清它到底是真相,还是借口。",
+  concept:"自卑感(健康的)vs 自卑情结(陷阱)。",
+  plain:"自卑感是“我现在这件事还不够好”,它指向一件具体的事,是动力,推着你去练。自卑情结是把“这件事不会”偷偷换成“我整个人不行”,然后拿它当停下来的理由:“反正我就是这种人,学也没用。”区别就在指向:一个指向“事”(能改),一个指向“人”(直接判死刑)。健康的人允许自己“在某件事上暂时差”,但绝不允许自己把它升级成“我这个人差”。每次你听到自己说“我就是……的人”,警报就该响——你又在用情结给自己发停工通知。",
+  egA:"“我不懂运营,做不起来”——这是情结。改成自卑感:“我现在还不懂获客这一件事。”它立刻变成一个可学的任务,而不是一个身份判决。",
+  egB:"“我就是不会维系关系,注定孤独”——情结。改成:“我现在还不熟练‘主动约人’这一个动作。”只练这一个动作就行。",
+  next:"明天讲——你大部分的累和内耗,可能是因为你一直在管“根本不该你管”的事。(课题分离)"
+},
+{
+  title:"第3课 · 课题分离",
+  model:"我负责我的行动质量,不负责别人全部反应。",
+  hook:"你有没有为“别人会怎么看我”“他怎么还不回我”这种事,内耗到睡不着?今天给你一把刀,把这些切开。",
+  concept:"课题分离。判断标准只有一句:这件事的后果,最终由谁承担,就是谁的课题。",
+  plain:"你能真正控制的只有你的行动;别人怎么想、怎么回应、改不改,是别人的课题,后果由他承担。你把作业交得好不好,是你的课题;老师 / 客户 / 父母满不满意,是他们的课题。大部分内耗,是你伸手去管了别人那一半——你想替对方决定他该怎么感受、怎么评价你。课题分离不是叫你冷漠、不在乎别人,而是分清:“我尽力把我这半做到位,剩下那半我放手。”放手不是不爱,是不越界。",
+  egA:"你发了报价,对方半天不回,你脑补“是不是嫌贵、看不上我”。拆:发得专业、跟进到位 = 你的课题(做到了);回不回、买不买 = 他的课题。你能做的是把跟进做好,不是替他焦虑。",
+  egB:"你为家人不接受你的建议而生气。拆:真诚把建议说清 = 你的课题;听不听、改不改 = 他的课题。你气,是因为你管到了他那半。",
+  next:"明天讲——道理我都懂,可一到要做就怕。怕,到底要怎么破?(勇气)"
+},
+{
+  title:"第4课 · 勇气",
+  model:"勇气不是不怕,而是怕也能做一点。",
+  hook:"“等我准备好了”“等我不怕了再开始”——这两句话,是不是你拖最久那件事的口头禅?",
+  concept:"勇气的真相,以及破恐惧的唯一靠谱方法。",
+  plain:"我们以为顺序是“先不怕 → 才敢做”。错。那个“不怕的一天”永远不会自己来。真实顺序是反的:先做一点点 → 做成了 → 才慢慢不怕。勇气不是没有恐惧,是带着恐惧仍然做出一个小到不能再小的动作。破恐惧的关键不是逼自己变勇敢,是把动作拆小——小到恐惧都懒得拦你。怕打那个电话,就先只写下要说的第一句话;怕健身,就先只换上鞋站到垫子上。行动在前,信心在后。",
+  egA:"怕做不好,不敢接活 / 不敢报高价。拆小:今天不接整单,只发一条“我能帮你做X”的消息。怕,但这一条能发。",
+  egB:"怕被拒绝,不敢约人 / 不敢表达。拆小:今天不表白、不摊牌,只发一句“周末有空吗”。动作小到恐惧拦不住。",
+  next:"明天讲——为什么越想“证明自己很强”,越焦虑;真正让你松下来的,是另一个方向。(共同体感觉)"
+},
+{
+  title:"第5课 · 共同体感觉",
+  model:"我不是为了证明自己高人一等,而是为了成为对别人有用的人。",
+  hook:"你是不是常常在意“别人有没有看得起我、我有没有比别人强”?越在意,越紧绷。今天换一个活法。",
+  concept:"共同体感觉——焦虑的真正出口。",
+  plain:"焦虑的一大来源,是你把人生过成了“证明自己高人一等”的竞赛——每件事都在偷偷比较、求认可。阿德勒说,真正的安心来自一个转向:从“我要被认可、我要比别人强”,转到“我能为别人贡献什么”。前者你永远在等别人打分,分数不在你手里,所以心永远悬着;后者只看“我有没有出一份力”,这个你说了算。当你把注意力从“我够不够好”挪到“我能不能有用”,对认可的饥渴和焦虑会大幅消失。",
+  egA:"谈客户时满脑子“别让他看不起我”,紧张。转向:“我能帮他解决哪个具体问题?”——一专注于贡献,紧张就降下来。",
+  egB:"聚会里担心“我不够有趣、没人理我”。转向:“我能不能让旁边那个人感觉好一点?”——递杯水、问一句——焦虑立刻有了出口。",
+  next:"明天我们不学新概念——用一个你真实的难题,把这五个概念串成一套组合拳。(本周整合)"
+},
+{
+  title:"第6课 · 本周整合",
+  model:"任何卡住的事,都能用这五问拆成一个今天能做的小动作。",
+  hook:"挑一件这周真实卡住你的事(越具体越好)。我们用五把刀,挨个切它一遍。",
+  concept:"五合一:把前五课变成一套能随手用的组合拳。",
+  plain:"拿你那件事,依次问自己:①目的论——我“不做 / 拖着”它,有什么隐藏好处?我在躲哪个后果?②自卑情结——我有没有把“这件事不会”说成“我这人不行”?③课题分离——这件事里,哪半是我的课题(我的行动),哪半是别人的(我该放手的)?④勇气——我能拆出的、小到恐惧拦不住的第一个动作是什么?⑤共同体感觉——我能不能把焦点从“证明自己”换成“我能为谁贡献一点”?走完这五问,你会发现那件事被拆成了“一个具体的小动作”,而不再是一团化不开的情绪。",
+  egA:"示范:拿“不敢跟客户谈涨价”走完五问 → 最后落到“今天先发一条试探消息”。",
+  egB:"示范:拿“想跟家人把一句话说开”走完五问 → 最后落到“今晚就说出第一句”。",
+  next:"明天是本周复盘——不写感想,只回答五个问题,看这周到底沉淀了什么。"
+},
+{
+  title:"第7课 · 周复盘",
+  model:"复盘只问“用上没、改哪一个”,不写感想。",
+  hook:"一周到头了。先别急着开新课,回头看一眼——真正长本事的,是复盘这一步。",
+  concept:"复盘五问(到“复盘”页填写并交给老师)。",
+  plain:"复盘不是写感悟、不是自我感动,是冷静回答五个问题:①这周学了哪几个概念?②哪个我真的用上了(具体哪件事)?③哪件事比以前稳了?④哪里还是老样子(没改动的)?⑤下周我只改一个什么动作?第五问最重要——一周只锁定改一个动作,改多了等于没改。填完复制给老师,让老师挑出你哪里在自我感动、哪里是真进步。",
+  egA:"(到「复盘」页,直接写你自己这周事业 / 钱上的真实例子。)",
+  egB:"(到「复盘」页,直接写你自己这周关系 / 生活上的真实例子。)",
+  next:"完成本课即学满第一周。地图页的第二周(情绪反脆弱)会自动解锁。交复盘给老师过一遍,再进第二周。"
+}
+];
+
+const WEEKS = ["阿德勒心理学","情绪系统与反脆弱","边界","亲密关系里的自我","复盘能力","整合"];
+const STEP_TITLES = ["现实钩子","今日概念","大白话讲透","可带走模型","两个领域的例子","交作业 · 反馈","明日钩子"];
+const FEEDBACK_PREFIX = "请按老师标准帮我反馈:哪里真懂了、哪里在自欺、哪里太空、哪里要落到具体动作上。\n\n";
+
+/* ================= 状态 ================= */
+const KEY = "lifeos_v1";
+let state = load();
+
+function blankState(){
+  return {
+    current:0,                 // 当前在学第几课(0-6)
+    streak:0, lastDone:null,   // 连续天数 / 上次完成日期
+    lessons:{},                // id -> {steps:[7 bool], done:bool}
+    homework:{},               // id -> {f1..f4, fb}
+    review:{r1:"",r2:"",r3:"",r4:"",r5:""},
+    unlockedWeek:1
+  };
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(!s) return blankState();
+    return Object.assign(blankState(), s);
+  }catch(e){ return blankState(); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function lz(id){
+  if(!state.lessons[id]) state.lessons[id] = {steps:[false,false,false,false,false,false,false], done:false};
+  return state.lessons[id];
+}
+function hw(id){
+  if(!state.homework[id]) state.homework[id] = {f1:"",f2:"",f3:"",f4:"",fb:""};
+  return state.homework[id];
+}
+
+/* ================= 日期 / 连续天数 ================= */
+function todayStr(){
+  const d=new Date(); const z=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+}
+function dayDiff(a,b){ // b - a in days
+  const da=new Date(a+"T00:00:00"), db=new Date(b+"T00:00:00");
+  return Math.round((db-da)/86400000);
+}
+
+/* ================= 导航 ================= */
+function go(p){
+  document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+  document.getElementById("page-"+p).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.p===p));
+  window.scrollTo(0,0);
+  if(p==="today") renderToday();
+  if(p==="course") renderCourse();
+  if(p==="hw") renderHw();
+  if(p==="map") renderMap();
+  if(p==="review") renderReview();
+}
+
+/* ================= 今日页 ================= */
+function weekDoneCount(){
+  let n=0; for(let i=0;i<7;i++){ if(state.lessons[i] && state.lessons[i].done) n++; }
+  return n;
+}
+function renderToday(){
+  document.getElementById("t-date").textContent = todayStr();
+  const L = LESSONS[state.current];
+  document.getElementById("t-lesson").textContent = L.title;
+  document.getElementById("t-model").textContent = "可带走模型:"+L.model;
+  document.getElementById("t-streak").textContent = state.streak;
+  const wc = weekDoneCount();
+  document.getElementById("t-weekdone").textContent = wc+"/7";
+  document.getElementById("t-bar").style.width = Math.round(wc/7*100)+"%";
+
+  // 断2天以上(>=3天没学)温和提醒
+  const al = document.getElementById("t-alert");
+  if(state.lastDone && dayDiff(state.lastDone, todayStr())>=3){
+    al.innerHTML = '<div class="alert">😌 你有几天没来了——别自责。允许断一天,这点你没违反多少。<b>现在打开这一页,就已经接上了。</b>今天只要完成一节课,连续天数不清零。</div>';
+  }else{ al.innerHTML=""; }
+
+  updateCheckin();
+}
+function canCheckin(){
+  const L = lz(state.current);
+  const allRead = L.steps.every(x=>x);
+  const h = hw(state.current);
+  const hwDone = [h.f1,h.f2,h.f3,h.f4].every(v=>v && v.trim().length>0);
+  return {allRead, hwDone, ok:allRead && hwDone};
+}
+function updateCheckin(){
+  const c = canCheckin();
+  const btn = document.getElementById("t-checkin");
+  const hint = document.getElementById("t-checkhint");
+  const already = state.lastDone===todayStr() && lz(state.current).done;
+  if(lz(state.current).done){
+    btn.disabled = true; btn.textContent = "本课已完成 ✔"; btn.classList.add("green");
+    hint.textContent = state.current<6 ? "已解锁下一课,去「课程」继续。" : "第一周已全部完成 🎉 去「地图」看解锁。";
+    return;
+  }
+  btn.classList.remove("green");
+  btn.disabled = !c.ok;
+  btn.textContent = "今日完成 ✔";
+  if(c.ok){ hint.textContent = "条件已满足,点击打卡。"; }
+  else{
+    let need=[];
+    if(!c.allRead) need.push("七步法全部标“读完了”");
+    if(!c.hwDone) need.push("作业4行填完");
+    hint.textContent = "还差:"+need.join(" + ")+"(防假学习)";
+  }
+}
+function checkin(){
+  const c = canCheckin();
+  if(!c.ok) return;
+  const L = lz(state.current);
+  L.done = true;
+
+  // 连续天数:断一天(gap2)不清零,连断两天(gap>=3)才重置
+  const t = todayStr();
+  if(!state.lastDone){ state.streak = 1; }
+  else{
+    const g = dayDiff(state.lastDone, t);
+    if(g===0){ /* 同一天,不变 */ }
+    else if(g===1 || g===2){ state.streak += 1; }
+    else { state.streak = 1; }
+  }
+  state.lastDone = t;
+
+  // 解锁第二周
+  if(weekDoneCount()>=7) state.unlockedWeek = 2;
+
+  // 进入下一课
+  if(state.current < 6) state.current += 1;
+
+  save();
+  toast("打卡成功 · 连续 "+state.streak+" 天");
+  renderToday();
+}
+
+/* ================= 课程页 ================= */
+let viewLesson = null; // 当前在课程页查看的课(默认=current)
+function renderCourse(){
+  if(viewLesson===null) viewLesson = state.current;
+  const sel = document.getElementById("c-select");
+  sel.innerHTML = LESSONS.map((l,i)=>{
+    const done = state.lessons[i] && state.lessons[i].done ? " ✔" : "";
+    const lock = i>state.current ? " 🔒" : "";
+    return `<option value="${i}" ${i===viewLesson?"selected":""}>${l.title}${done}${lock}</option>`;
+  }).join("");
+  drawSteps();
+}
+function selectLesson(i){
+  i = +i;
+  if(i>state.current){ toast("先完成前面的课才解锁哦"); renderCourse(); return; }
+  viewLesson = i; drawSteps();
+}
+function drawSteps(){
+  const i = viewLesson;
+  const L = LESSONS[i];
+  const z = lz(i);
+  const bodies = [
+    `<p>${L.hook}</p>`,
+    `<p>${L.concept}</p>`,
+    `<p>${L.plain}</p>`,
+    `<div class="model-box">${L.model}</div>`,
+    `<div class="eg"><b>场景A · 事业/钱:</b><br>${L.egA}</div><div class="eg"><b>场景B · 关系/生活:</b><br>${L.egB}</div>`,
+    `<p>把今天的模型写进作业(4行),复制给老师拿反馈。</p><button class="btn green sm" onclick="go('hw')">去写作业 →</button>`,
+    `<p>${L.next}</p>`
+  ];
+  let html = "";
+  for(let s=0;s<7;s++){
+    const read = z.steps[s];
+    html += `
+    <div class="step${read?' read':''}" id="step-${s}">
+      <div class="head" onclick="toggleStep(${s})">
+        <div class="no">${read?'✔':(s+1)}</div>
+        <div class="ttl">${['①','②','③','④','⑤','⑥','⑦'][s]} ${STEP_TITLES[s]}</div>
+        <div class="chev">▸</div>
+      </div>
+      <div class="body">
+        ${bodies[s]}
+        <button class="btn sm read-btn${read?' done':''}" onclick="markRead(${s},event)">${read?'✔ 已读完':'标记“读完了”'}</button>
+      </div>
+    </div>`;
+  }
+  document.getElementById("c-steps").innerHTML = html;
+}
+function toggleStep(s){ document.getElementById("step-"+s).classList.toggle("open"); }
+function markRead(s,ev){
+  ev.stopPropagation();
+  const z = lz(viewLesson);
+  z.steps[s] = !z.steps[s];
+  save();
+  drawSteps();
+  // 保持展开
+  const el=document.getElementById("step-"+s); if(el) el.classList.add("open");
+  if(z.steps.every(x=>x)) toast("七步读完 ✔ 去写作业就能打卡");
+}
+
+/* ================= 作业页 ================= */
+function renderHw(){
+  const id = state.current;
+  document.getElementById("hw-lesson").textContent = "当前:"+LESSONS[id].title+" · 模型「"+LESSONS[id].model+"」";
+  const h = hw(id);
+  hw1.value=h.f1; hw2.value=h.f2; hw3.value=h.f3; hw4.value=h.f4; hwfb.value=h.fb;
+}
+["hw1","hw2","hw3","hw4","hwfb"].forEach(idn=>{
+  document.addEventListener("input", e=>{
+    if(e.target.id!==idn) return;
+    const h = hw(state.current);
+    h.f1=hw1.value; h.f2=hw2.value; h.f3=hw3.value; h.f4=hw4.value; h.fb=hwfb.value;
+    save();
+  });
+});
+function copyHomework(){
+  const h = hw(state.current); const L = LESSONS[state.current];
+  const txt = FEEDBACK_PREFIX +
+    `【${L.title}】模型:${L.model}\n\n`+
+    `① 我理解这个概念就是:${h.f1||"(空)"}\n`+
+    `② 场景A 事业/钱:${h.f2||"(空)"}\n`+
+    `③ 场景B 关系/生活:${h.f3||"(空)"}\n`+
+    `④ 以前怎么反应 / 现在怎么做:${h.f4||"(空)"}`;
+  copyText(txt);
+}
+
+/* ================= 地图页 ================= */
+function renderMap(){
+  const wc = weekDoneCount();
+  let html="";
+  WEEKS.forEach((w,i)=>{
+    const n=i+1;
+    const unlocked = n<=state.unlockedWeek;
+    let cls="week", idx=n, sub="";
+    if(n===1){
+      sub = wc>=7 ? "已完成 ✔" : `进行中 · ${wc}/7 课`;
+      cls += wc>=7 ? " done" : " cur";
+    }else if(unlocked){
+      sub="已解锁 · 待开课"; cls+=" cur";
+    }else{
+      sub="完成上一周后解锁"; cls+=" locked"; idx="🔒";
+    }
+    html += `<div class="${cls}"><div class="idx">${idx}</div>
+      <div class="info"><b>第${n}周 · ${w}</b><small>${sub}</small></div></div>`;
+  });
+  document.getElementById("m-weeks").innerHTML = html +
+    `<p class="muted small">第一阶段共6周。第二阶段及以后,完成本阶段后再开放——别贪多。</p>`;
+}
+
+/* ================= 复盘页 ================= */
+function renderReview(){
+  rv1.value=state.review.r1; rv2.value=state.review.r2; rv3.value=state.review.r3;
+  rv4.value=state.review.r4; rv5.value=state.review.r5;
+}
+["rv1","rv2","rv3","rv4","rv5"].forEach(idn=>{
+  document.addEventListener("input", e=>{
+    if(e.target.id!==idn) return;
+    state.review = {r1:rv1.value,r2:rv2.value,r3:rv3.value,r4:rv4.value,r5:rv5.value};
+    save();
+  });
+});
+function copyReview(){
+  const r=state.review;
+  const txt = FEEDBACK_PREFIX + "【本周复盘】\n"+
+    `① 这周学了哪几个概念:${r.r1||"(空)"}\n`+
+    `② 哪个真的用上了:${r.r2||"(空)"}\n`+
+    `③ 哪件事比以前稳了:${r.r3||"(空)"}\n`+
+    `④ 哪里还是老样子:${r.r4||"(空)"}\n`+
+    `⑤ 下周只改一个动作:${r.r5||"(空)"}`;
+  copyText(txt);
+}
+
+/* ================= 导出 / 导入 ================= */
+function exportData(){
+  const data = JSON.stringify(state, null, 2);
+  // 下载文件
+  const blob = new Blob([data], {type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="人生操作系统_备份_"+todayStr()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  // 同时复制到剪贴板兜底
+  copyText(data, "已导出并复制到剪贴板");
+}
+function importData(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const s = JSON.parse(r.result);
+      state = Object.assign(blankState(), s);
+      save();
+      toast("导入成功,已覆盖本机记录");
+      go("today");
+    }catch(e){ toast("导入失败:文件格式不对"); }
+  };
+  r.readAsText(f);
+  ev.target.value="";
+}
+
+/* ================= 工具 ================= */
+function copyText(txt, msg){
+  const done=()=>toast(msg||"已复制,去粘贴给老师");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, ()=>fallbackCopy(txt,done));
+  }else{ fallbackCopy(txt,done); }
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement("textarea");
+  ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("复制失败,请长按手动复制"); }
+  ta.remove();
+}
+let toastTimer;
+function toast(m){
+  const t=document.getElementById("toast");
+  t.textContent=m; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),1900);
+}
+
+/* 实时刷新今日页打卡按钮(写完作业回到今日页能立即生效) */
+document.addEventListener("input", ()=>{ if(document.getElementById("page-today").classList.contains("active")) updateCheckin(); });
+
+/* 启动 */
+renderToday();
+</script>
+</body>
+</html>
